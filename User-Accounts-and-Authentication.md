@@ -11,23 +11,24 @@ Yotta uses email addresses as users' identities – so we only recognise email 
 ##Example Scenarios
 We need to support (or provide error messages for) the following scenarios without unexpected behaviour:
 
-### Log in with mbed then GitHub on the same computer with the same email address
+#### Log in with mbed then GitHub on the same computer with the same email address
 
-### Log in with mbed then Github (different email) on the same computer
+#### Log in with mbed then Github (different email) on the same computer
+This case should report an error to the user in the browser, telling the user their existing email addresses, and explaining that the github account needs to have the same email (or they could logout).
 
-### Log in with mbed on two different computers
+#### Log in with mbed on two different computers
 
-### Log in with mbed, then Github with the same email on a different computer
+#### Log in with mbed, then Github with the same email on a different computer
 
-### Log in with Github, then mbed on the same computer with the same email address
+#### Log in with Github, then mbed on the same computer with the same email address
 
-### Log in with Github, then mbed on the same computer with different email addresses
+#### Log in with Github, then mbed on the same computer with different email addresses
 
-### Log in with Github, on two different computers
+#### Log in with Github, on two different computers
 
-### Log in with Github, then mbed with the same email on a different computer
+#### Log in with Github, then mbed with the same email on a different computer
 
-
+#### Two users log in with mbed with different emails A and B, then bot log into Github with emails A and B
 
 
 
