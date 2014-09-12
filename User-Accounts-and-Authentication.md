@@ -46,11 +46,11 @@ If you log in on a new computer with an account that shares only secondary email
 #### Log in with Github, then mbed with the same email on a different computer
 If the mbed account has the same primary email as any existing account, then the new key and emails are added to the existing account. Otherwise a new account is created with the new key and new primary email.
 
-#### Two users log in with mbed with different emails A and B, then bot log into Github with emails A and B
-A vortex opens up and swallows the users.
-
+#### Two users log in with mbed with different emails A and B, then both log into Github with emails A and B
+Both users get emails A and B added to their existing different accounts, and get a github access token.
 
 ### Behaviour Summary
 When logging in on a new computer (new key), the primary email address needs to match an existing primary address for the accounts to be merged.
 
 When logging in with an additional provider on the same computer (existing key), then any matching email address between the two accounts is sufficient for the tokens and verified emails provided by the new provider to be added to the existing account associated with the key being used.
+
