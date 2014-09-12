@@ -8,10 +8,18 @@ In both cases yotta uses a third party OAuth2 provider to verify your identity, 
 
 Yotta uses email addresses as users' identities – so we only recognise email addresses that trusted providers have verified by sending email.
 
+## Authenticating Actions
+### Pushing
+If the user has any verified emails on their account that match any email addresses allowed to publish the package then permission is granted.
+
+### Github
+Any valid github login that gives yotta permission, the yotta registry then forwards the access token to the requesting client.
+
 ##Example Scenarios
 We need to support (or provide error messages for) the following scenarios without unexpected behaviour:
 
 #### Log in with mbed then GitHub on the same computer with the same email address
+The accounts are merged, and any new verified email addresses from the 
 
 #### Log in with mbed then Github (different email) on the same computer
 This case should report an error to the user in the browser, telling the user their existing email addresses, and explaining that the github account needs to have the same email (or they could logout).
@@ -29,10 +37,6 @@ This case should report an error to the user in the browser, telling the user th
 #### Log in with Github, then mbed with the same email on a different computer
 
 #### Two users log in with mbed with different emails A and B, then bot log into Github with emails A and B
-
-
-
-
 
 
 
