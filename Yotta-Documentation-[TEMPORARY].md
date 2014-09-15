@@ -14,7 +14,7 @@ Yotta is a way of building better software for C-family languages (that's C, C++
 ## Getting Started
 ```sh
 yotta init
-echo “void myModuleFoo(){printf(“hello yotta!\n");}” >> source/foo.c
+echo "void myModuleFoo(){printf("hello yotta!\n");}" >> source/foo.c
 yotta build
 yotta publish
 ```
@@ -63,7 +63,97 @@ drwxr-xr-x  4 james  staff   136B 15 Sep 16:41 test
 ```
 Any source files placed in the `source` directory will be compiled automatically by yotta, when we build, and each source file placed into the `test` directory will be compiled into a separate executable.
 
-Headers that define the interface to your module should be placed in the directory with the same name as your module (`simplelog` in this case). This pattern forces headers to be included with their full paths e.g. `#include “simplelog/log.h”`, instead of just `#include “log.h”`, which might be a header name that multiple different modules use.
+Headers that define the interface to your module should be placed in the directory with the same name as your module (`simplelog` in this case). This pattern forces headers to be included with their full paths e.g. `#include "simplelog/log.h"`, instead of just `#include "log.h"`, which might be a header name that multiple different modules use.
+
+#### implement!
+The implementation of our logging module is just three files, a header file, an implementation file and a test:
+
+The header file, `./simplelog/log.h`:
+```C
+// header guard: C and C++ headers must guard themselves against multiple
+// inclusion.
+#ifndef SIMPLELOG_LOG_H
+#define SIMPLELOG_LOG_H
+
+// Log levels: note that we prefix everything with the module name. It's OK to
+// use various Casing and underscore separated conventions to denote different
+// types of symbols, since module names are forced to be lower case, and cannot
+// include underscores (only - characters).
+enum SimpleLogLevel{
+    Simple_Log_Critical = 0,
+    Simple_Log_Notice   = 1,
+    Simple_Log_Error    = 2,
+    Simple_Log_Warning  = 3,
+    Simple_Log_Info     = 4,
+    Simple_Log_Debug    = 100
+};
+
+// log the message at the given level
+void simpleLog(enum SimpleLogLevel level, const char* msg);
+
+// shortcut functions, still prefixed
+void simpleLogError(const char* msg);
+void simpleLogWarning(const char* msg);
+void simpleLogInfo(const char* msg);
+void simpleLogDebug(const char* msg);
+
+
+// end the header inclusion guard
+#endif // ndef SIMPLELOG_LOG_H
+```
+
+The source file, `./source/log.c`:
+```C
+// include the libc header for printf
+#include <stdio.h>
+
+// include our own public header
+#include "simplelog/log.h"
+
+const char* prefixForLevel(enum SimpleLogLevel level){
+    if(level <= Simple_Log_Critical){
+        return "[critical]";
+    }else if(level <= Simple_Log_Notice){
+        return "[notice]";
+    }else if(level <= Simple_Log_Error){
+        return "[error]";
+    }else if(level <= Simple_Log_Warning){
+        return "[warning]";
+    }else if(level <= Simple_Log_Info){
+        return "[info]";
+    }else{
+        return "[debug]";
+    }
+}
+
+// log the message at the given level
+void simpleLog(enum SimpleLogLevel level, const char* msg){
+    printf("%s %s\n", prefixForLevel(level), msg);
+}
+
+void simpleLogError(const char* msg){
+    return simpleLog(Simple_Log_Error, msg);
+}
+void simpleLogWarning(const char* msg){
+    return simpleLog(Simple_Log_Warning, msg);
+}
+void simpleLogInfo(const char* msg){
+    return simpleLog(Simple_Log_Info, msg);
+}
+void simpleLogDebug(const char* msg){
+    return simpleLog(Simple_Log_Debug, msg);
+}
+```
+
+And a trivial test to check things are working:
+```C
+#include "simplelog/log.h"
+
+int main(){
+    simpleLogDebug("hello simplelog!");
+    return 0;
+}
+```
 
 
 #### yotta build
@@ -72,8 +162,8 @@ Headers that define the interface to your module should be placed in the directo
 
 > … seque into targets by pointing out the target name in the build directory.
 
-#### a word about targets
-In ARM we use yotta to build software for embedded devices – not just computers. When you’re compiling the same software for lots of different devices you need a mechanism to do different things, and often to include different dependencies, for each of the different devices.
+#### A Few Words About Targets
+In ARM we use yotta to build software for embedded devices – not just desktop computers. When you’re compiling the same software for lots of different devices you need a mechanism to do different things, and often to include different dependencies, for each of the different devices.
 
 The `yotta target` command lets you do this. It defaults to the system you’re building on (`x86-osx-native` on mac, `x86-linux-native` on linux, etc.) You can display the current target by running `yotta target` with no arguments:`
 
