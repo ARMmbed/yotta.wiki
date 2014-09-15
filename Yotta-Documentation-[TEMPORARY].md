@@ -1,4 +1,3 @@
-
 (this documentation is temporary, and will be converted to a github site with custom styling)
 
 >> check the links in here after publishing!
