@@ -1,3 +1,4 @@
+
 (this documentation is temporary, and will be converted to a github site with custom styling)
 
 >> check the links in here after publishing!
@@ -320,7 +321,6 @@ helloyotta james$ ./build/x86-osx-native/source/helloyotta
 
 That's all of the basic principles of using yotta, for more information check out the full [command reference](!!! FIXME).
 
-
 ## Writing Re-usable Software
 > this section still needs some TODO, and distilling. >3 rules is too many.
 
@@ -361,10 +361,43 @@ yotta init
 synonyms: `yotta up`
 ### yotta version
 synonyms: `yotta v`
+#### Synopsis
+```
+yotta version [patch | minor | major | <version>]
+```
+#### Description
+Bump the current module's version, set a new version, or display the current version. `patch`, `minor` and `major` declare which part of the major.minor.patch version number to bump. 
+
+If the current module is version-controlled by mercurial or git, then the new version is tagged. If the module is version controlled but the working directory is not clean, then an error message is printed.
+
 ### yotta login
 ### yotta logout
 ### yotta publish
 ### yotta link
+synonyms: `yotta ln`
+#### Synopsis
+```
+yotta link (in a module directory)
+yotta link <modulename>
+```
+#### Description
+Module linking allows you to use local versions of modules when building other modules – it's useful, for example, when fixing a bug in a dependency that is most easily reproduced when that dependency is used by another module.
+
+To link a module you need to perform two steps. First, in the directory of the depended-on module:
+```
+yotta link
+```
+This will ensure that the current module has all of its dependencies installed, and then create a symlink from the global modules directory to the current module.
+
+Then, in the module that you would like to use the linked version of the depended-on module, run:
+```
+yotta link <depended-on-module-name>
+```
+When you run `yotta build` it will then pick up the linked module.
+
+You can run this at level of the module you are compiling, even if the linked module is depended on only indirectly. 
+
+
 ### yotta link-target
 ### yotta list
 synonyms: `yotta ls`
