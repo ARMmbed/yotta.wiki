@@ -10,7 +10,7 @@ Yotta is a way of building better software for C-family languages (that's C, C++
 # Installing
 > pip install yotta?
 > what about the compiler?
-> for launch we should have some osx- linux- native targets that don't need a bundled compiler. (yotta should default to the native target when it is first installed)
+> for launch we should have some osx- linux- native targets that don't need a bundled compiler. (yotta defaults to the native target when nothing else is set)
 
 # Getting Started
 ```sh
@@ -52,7 +52,7 @@ Is this module an executable? <no>
 simplelog james$
 ```
 
-### yotta module structure
+### Module Structure
 `yotta init` also creates some directories for us to put things in:
 ```sh
 simplelog james$ ls -l
@@ -165,7 +165,7 @@ Linking C static library libsimplelog.a
 
 Great, we’ve built our library! What next? Testing it, of course.
 
-#### test test test
+#### Test Test Test
 Our module is not complete without a test that it’s working. For now we’ll just add a simple program, but ideally you would exercise all of your module’s API in one or more tests.
 
 `yotta build` scans the `./test` directory, and will build a separate executable for each source file found there, so to add our test we can add a file called `./test/basic.c` with the following `main()` routine:
@@ -230,6 +230,8 @@ info: published latest version: 0.0.0
 
 Now anyone can install and use our module in their own program. We should probably add some documentation, too. Do this by creating a readme.md that uses Markdown to describe what your module does.
 
+Publishing publishes the *source* of the module, not the built binaries (as the binaries would only be useful to people building on exactly the same platform).
+
 Note that if you also created a module called simplelog you won't be able to publish it – only one module can exist in the public registry with any given name, so if you've created a better logging module (simplelog doesn't make the bar very high), then you'll need to think of a new name and change it by editing your module.json file. See the [module.json reference](!!! FIXME) for details.
 
 ## Creating an Executable
@@ -256,7 +258,7 @@ Note that this time we answered **yes** to the last question. This makes yotta a
 }
 ```
 
-### add dependencies!
+### Add Dependencies!
 Now we can tell yotta that we want to use the module we created earlier, `simplelog`.
 
 ```sh
@@ -275,9 +277,50 @@ This has saved `simplelog` as a dependency in the `module.json` file, specifying
 
 `yotta install` also creates a `yotta_modules` directory in the module's directory, which it uses to store your dependencies. This, along with a corresponding `yotta_targets directory`, and the `build` directory, may be overwritten by yotta at any time, so generally shouldn't be modified, and you should not create files in them.
 
+### Implement
+When yotta builds, it will automatically arrange that our executable is linked against the dependencies we've specified, and that their header files are available, so we can create a single file in the `./source` directory to get a working executable:
 
-### implement
-When yotta builds, it will automatically arrange that our executable is linked against the dependencies we've specified, and that their header files are available.
+```C
+#include "simplelog/log.h"
+
+int main(){
+    simpleLog(Simple_Log_Info, "Hello yotta!");
+    return 0;
+}
+```
+
+### Build
+Just like building a module, when we run `yotta build` yotta will arrange for everything necessary to be compiled, and produce a result:
+
+```sh
+info: generate for target: x86-osx-native 0.0.3 at /Dev/helloyotta/yotta_targets/x86-osx-native
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /Dev/helloyotta/build/x86-osx-native
+Scanning dependencies of target simplelog
+[ 33%] Building C object simplelog/source/CMakeFiles/simplelog.dir/Dev/helloyotta/yotta_modules/simplelog/source/simplelog.c.o
+Linking C static library libsimplelog.a
+[ 33%] Built target simplelog
+Scanning dependencies of target simplelog-basic
+[ 66%] Building C object simplelog/test/CMakeFiles/simplelog-basic.dir/Dev/helloyotta/yotta_modules/simplelog/test/basic.c.o
+Linking C executable simplelog-basic
+[ 66%] Built target simplelog-basic
+Scanning dependencies of target helloyotta
+[100%] Building C object source/CMakeFiles/helloyotta.dir/Dev/helloyotta/source/hello.c.o
+Linking C executable helloyotta
+[100%] Built target helloyotta
+```
+
+Notice that yotta also built simplelog's library: as yotta modules are distributed as source, they need to be compiled too.
+
+Our executable will have been placed in `./build/x86-osx-native/source`, (or `./build/<targetname>/source` if you're compiling for a different target.). Let's run it:
+
+```sh
+helloyotta james$ ./build/x86-osx-native/source/helloyotta
+[info] Hello yotta!
+```
+
+That's all of the basic principles of using yotta, for more information check out the full [command reference](!!! FIXME).
 
 
 ## Writing Re-usable Software
