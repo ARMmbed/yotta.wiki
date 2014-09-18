@@ -152,12 +152,12 @@ Now we have a header and implementation file, we can build our module!
 
 ```sh
 simplelog james$ yotta build
-info: generate for target: x86-osx-native 0.0.3 at /Dev/projects/simplelog/yotta_targets/x86-osx-native
+info: generate for target: x86-osx-native 0.0.3 at /Dev/simplelog/yotta_targets/x86-osx-native
 -- Configuring done
 -- Generating done
--- Build files have been written to: /Dev/projects/simplelog/build/x86-osx-native
+-- Build files have been written to: /Dev/simplelog/build/x86-osx-native
 Scanning dependencies of target simplelog
-[100%] Building C object source/CMakeFiles/simplelog.dir/Dev/projects/simplelog/source/simplelog.c.o
+[100%] Building C object source/CMakeFiles/simplelog.dir/Dev/simplelog/source/simplelog.c.o
 Linking C static library libsimplelog.a
 [100%] Built target simplelog
 ```
@@ -180,9 +180,30 @@ int main(){
 Now, when we run `yotta build`, yotta will also build our test:
 ```sh
 yotta build
+simplelog james$ yotta build
+info: generate for target: x86-osx-native 0.0.3 at /Dev/simplelog/yotta_targets/x86-osx-native
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /Dev/simplelog/build/x86-osx-native
+[ 50%] Built target simplelog
+Scanning dependencies of target simplelog-basic
+[100%] Building C object test/CMakeFiles/simplelog-basic.dir/Dev/simplelog/test/basic.c.o
+Linking C executable simplelog-basic
+[100%] Built target simplelog-basic
 ```
 
-> … seque into targets by pointing out the target name in the build directory.
+Now let’s run our test, you’ll find it at `./build/x86-osx-native/test/simplelog-basic` (more on that path name later):
+
+```sh
+simplelog james$ ./build/x86-osx-native/test/simplelog-basic
+[debug] hello simplelog!
+```
+
+Looks like things are working! Now, more on that path. It’s made up of three parts:
+
+ * **`./build/`**: the build directory, everything that yotta generates when building is placed in here.
+ * `./build/`**`x86-osx-native`**: this is the *target* that yotta was building for. If you don’t explicitly set the target, then yotta builds to run on the current computer. (If you built on a linux or windows computer `x86-osx-native` would be different.)
+ * `./build/x86-osx-native/`**`test/simplelog-basic`**: the path to the test. The test name is automatically prefixed with `<modulename>-` as executable names must be globally unique.
 
 #### A Few Words About Targets
 In ARM we use yotta to build software for embedded devices – not just desktop computers. When you’re compiling the same software for lots of different devices you need a mechanism to do different things, and often to include different dependencies, for each of the different devices.
@@ -190,11 +211,13 @@ In ARM we use yotta to build software for embedded devices – not just desktop 
 The `yotta target` command lets you do this. It defaults to the system you’re building on (`x86-osx-native` on mac, `x86-linux-native` on linux, etc.) You can display the current target by running `yotta target` with no arguments:`
 
 ```sh
-> yotta target
+simplelog james$ yotta target
 x86-osx-native
 ```
 
-If you set a different target, by running `yotta target <targetname>`, then yotta will build code for that target
+If you set a different target, by running `yotta target <targetname>`, then yotta will build code for that target instead.
+
+
 
 #### yotta publish
 
