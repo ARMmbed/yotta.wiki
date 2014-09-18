@@ -1,6 +1,8 @@
+
 (this documentation is temporary, and will be converted to a github site with custom styling)
 
 >> check the links in here after publishing!
+>> check all the ARM-RD/simplelog references
 
 ## Introduction to yotta
 Yotta is a way of building better software for C-family languages (that's C, C++ and Objective-C). It's a command line tool `yotta`, but also a culture of building software components that do one thing well, declare a clear interface, and can be re-used.
@@ -13,13 +15,13 @@ Yotta is a way of building better software for C-family languages (that's C, C++
 ## Getting Started
 ```sh
 yotta init
-echo "void myModuleFoo(){printf("hello yotta!\n");}" >> source/foo.c
+echo 'void myModuleFoo(){ printf("hello yotta!\n”); }' > source/foo.c
 yotta build
 yotta publish
 ```
 
 ## Tutorial
-There are two sorts of things that yotta builds: modules, and executables. Modules are re-usable, and the source code for them is distributed in the yotta registry. Executables
+There are two sorts of things that yotta builds: modules, and executables. Modules are re-usable, and the source code for them is distributed in the yotta registry. Executables are stand-alone programs that depend on modules, and which are not normally published themselves.
 
 We’ll look at creating and publishing a module, then using that module in a simple command line executable.
 
@@ -67,7 +69,9 @@ Headers that define the interface to your module should be placed in the directo
 #### implement!
 The implementation of our logging module is just three files, a header file, an implementation file and a test:
 
-The header file, `./simplelog/log.h`:
+The header file, `./simplelog/log.h`, declares the public interface to our module. It’s important to keep the public interface to the bare minimum (avoid including unnecessary headers, for example), as all users of your module (direct and indirect) will be exposed to the contents of your public header files.
+
+For the same reason we prefix everything in the public header with the name of our module. Here we’re using the conventions that types are `UpperCamelCase`, functions are `lowerCamelCase`, and global variables are `Upper_Case_Underscore_Separated`. The exact conventions you use are up to you, but you **must** prefix all exported symbols.
 ```C
 // header guard: C and C++ headers must guard themselves against multiple
 // inclusion.
@@ -96,12 +100,11 @@ void simpleLogWarning(const char* msg);
 void simpleLogInfo(const char* msg);
 void simpleLogDebug(const char* msg);
 
-
 // end the header inclusion guard
 #endif // ndef SIMPLELOG_LOG_H
 ```
 
-The source file, `./source/log.c`:
+The source file, `./source/log.c`, simply implements the header, using `printf` to log messages:
 ```C
 // include the libc header for printf
 #include <stdio.h>
@@ -144,7 +147,27 @@ void simpleLogDebug(const char* msg){
 }
 ```
 
-And a trivial test to check things are working:
+#### yotta build
+Now we have a header and implementation file, we can build our module!
+
+```sh
+simplelog james$ yotta build
+info: generate for target: x86-osx-native 0.0.3 at /Dev/projects/simplelog/yotta_targets/x86-osx-native
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /Dev/projects/simplelog/build/x86-osx-native
+Scanning dependencies of target simplelog
+[100%] Building C object source/CMakeFiles/simplelog.dir/Dev/projects/simplelog/source/simplelog.c.o
+Linking C static library libsimplelog.a
+[100%] Built target simplelog
+```
+
+Great, we’ve built our library! What next? Testing it, of course.
+
+#### test test test
+Our module is not complete without a test that it’s working. For now we’ll just add a simple program, but ideally you would exercise all of your module’s API in one or more tests.
+
+`yotta build` scans the `./test` directory, and will build a separate executable for each source file found there, so to add our test we can add a file called `./test/basic.c` with the following `main()` routine:
 ```C
 #include "simplelog/log.h"
 
@@ -154,10 +177,10 @@ int main(){
 }
 ```
 
-
-#### yotta build
-
-#### test test test
+Now, when we run `yotta build`, yotta will also build our test:
+```sh
+yotta build
+```
 
 > … seque into targets by pointing out the target name in the build directory.
 
@@ -207,6 +230,8 @@ synonyms: `yotta v`
 synonyms: `yotta ls`
 ### yotta uninstall
 synonyms: `yotta unlink`, `yotta rm`
+### yotta owners
+synonyms: `yotta owner`
 
 ## module.json Reference
 
