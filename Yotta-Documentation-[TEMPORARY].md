@@ -55,7 +55,6 @@ simplelog james$
 `yotta init` also creates some directories for us to put things in:
 ```sh
 simplelog james$ ls -l
-simplelog jamcro01$ ls -l
 total 4
 -rw-r--r--  1 james  staff   420B 15 Sep 16:55 module.json
 drwxr-xr-x  4 james  staff   136B 15 Sep 16:35 simplelog
