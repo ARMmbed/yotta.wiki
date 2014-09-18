@@ -4,15 +4,15 @@
 >> check the links in here after publishing!
 >> check all the ARM-RD/simplelog references
 
-## Introduction to yotta
+# Introduction to yotta
 Yotta is a way of building better software for C-family languages (that's C, C++ and Objective-C). It's a command line tool `yotta`, but also a culture of building software components that do one thing well, declare a clear interface, and can be re-used.
 
-## Installing
+# Installing
 > pip install yotta?
 > what about the compiler?
 > for launch we should have some osx- linux- native targets that don't need a bundled compiler. (yotta should default to the native target when it is first installed)
 
-## Getting Started
+# Getting Started
 ```sh
 yotta init
 echo 'void myModuleFoo(){ printf("hello yotta!\n”); }' > source/foo.c
@@ -20,17 +20,17 @@ yotta build
 yotta publish
 ```
 
-## Tutorial
+# Tutorial
 There are two sorts of things that yotta builds: modules, and executables. Modules are re-usable, and the source code for them is distributed in the yotta registry. Executables are stand-alone programs that depend on modules, and which are not normally published themselves.
 
 We’ll look at creating and publishing a module, then using that module in a simple command line executable.
 
-### Creating a Module
+## Creating a Module
 Before creating a module you should always check the [yotta registry](http://yottabuild.org) to see if another module already exists that does the same thing. If it does, think about submitting a pull-request to that module first.
 
 Let’s create a module that provides a really simple logging framework:
 
-#### yotta init
+### yotta init
 First create a directory with the name we want, and `cd` into it.
 ```sh
 mkdir simplelog
@@ -43,6 +43,7 @@ simplelog james$ yotta init
 Enter the module name: <simplelog>
 Enter the initial version: <0.0.0>
 Short description: Really simple logging.
+Keywords: <> logging
 Author: James Crosby <james.crosby@arm.com>
 Repository url: ssh://git@github.com/ARM-RD/simplelog
 Homepage: http://github.com/ARM-RD/simplelog
@@ -51,7 +52,7 @@ Is this module an executable? <no>
 simplelog james$
 ```
 
-#### yotta module structure
+### yotta module structure
 `yotta init` also creates some directories for us to put things in:
 ```sh
 simplelog james$ ls -l
@@ -66,7 +67,7 @@ Any source files placed in the `source` directory will be compiled automatically
 
 Headers that define the interface to your module should be placed in the directory with the same name as your module (`simplelog` in this case). This pattern forces headers to be included with their full paths e.g. `#include "simplelog/log.h"`, instead of just `#include "log.h"`, which might be a header name that multiple different modules use.
 
-#### implement!
+### implement!
 The implementation of our logging module is just three files, a header file, an implementation file and a test:
 
 The header file, `./simplelog/log.h`, declares the public interface to our module. It’s important to keep the public interface to the bare minimum (avoid including unnecessary headers, for example), as all users of your module (direct and indirect) will be exposed to the contents of your public header files.
@@ -147,7 +148,7 @@ void simpleLogDebug(const char* msg){
 }
 ```
 
-#### yotta build
+### yotta build
 Now we have a header and implementation file, we can build our module!
 
 ```sh
@@ -205,7 +206,7 @@ Looks like things are working! Now, more on that path. It’s made up of three p
  * `./build/`**`x86-osx-native`**: this is the *target* that yotta was building for. If you don’t explicitly set the target, then yotta builds to run on the current computer. (If you built on a linux or windows computer `x86-osx-native` would be different.)
  * `./build/x86-osx-native/`**`test/simplelog-basic`**: the path to the test. The test name is automatically prefixed with `<modulename>-` as executable names must be globally unique.
 
-#### A Few Words About Targets
+### A Few Words About Targets
 In ARM we use yotta to build software for embedded devices – not just desktop computers. When you’re compiling the same software for lots of different devices you need a mechanism to do different things, and often to include different dependencies, for each of the different devices.
 
 The `yotta target` command lets you do this. It defaults to the system you’re building on (`x86-osx-native` on mac, `x86-linux-native` on linux, etc.) You can display the current target by running `yotta target` with no arguments:`
@@ -217,14 +218,70 @@ x86-osx-native
 
 If you set a different target, by running `yotta target <targetname>`, then yotta will build code for that target instead.
 
+### yotta publish
+The most important part of yotta is the ability to publish our module so other can use it. Now that we’ve tested our module, lets do that!
 
+```
+simplelog james$ yotta publish
+info: generate archive extracting to "simplelog-0.0.0"
+warning: no readme.md file detected
+info: published latest version: 0.0.0
+```
 
-#### yotta publish
+Now anyone can install and use our module in their own program. We should probably add some documentation, too. Do this by creating a readme.md that uses Markdown to describe what your module does.
 
-### Creating an Executable
+Note that if you also created a module called simplelog you won't be able to publish it – only one module can exist in the public registry with any given name, so if you've created a better logging module (simplelog doesn't make the bar very high), then you'll need to think of a new name and change it by editing your module.json file. See the [module.json reference](!!! FIXME) for details.
+
+## Creating an Executable
 Executables are runnable programs that depend on any number of other modules, and add their own code to build a program that does something useful. Yotta isn’t designed for *distributing* executables, so they shouldn’t normally be published to the public registry, but it works great for building them.
 
+### yotta init
+Let’s start by creating a new directory for our executable, and running yotta init again, if you previously created the `simplelog` module, then cd up one directory first: `cd ..`
+
+```sh
+projects james$ mkdir helloyotta
+projects james$ cd helloyotta
+helloyotta james$ yotta init
+Enter the module name: <helloyotta>
+...
+Is this module an executable? <no> yes
+```
+
+Note that this time we answered **yes** to the last question. This makes yotta add a `"bin"` property in the `module.json` module description file that it generates. If we open this file in a text editor, we'll see that it says to create a binary executable out of the contents of the `./source` directory:
+```json
+{
+  "name": "helloyotta",
+  ...
+  "bin": "./source"
+}
+```
+
+### add dependencies!
+Now we can tell yotta that we want to use the module we created earlier, `simplelog`.
+
+```sh
+helloyotta james$ yotta install --save simplelog
+info: get versions for x86-osx-native
+info: get versions for simplelog
+info: download simplelog
+```
+
+This has saved `simplelog` as a dependency in the `module.json` file, specifying that the version should be approximately equal to the current version. See the [`yotta install`](!!!FIXME) documentation for more details.
+```json
+  "dependencies": {
+    "simplelog": "~0.0.0"
+  },
+```
+
+`yotta install` also creates a `yotta_modules` directory in the module's directory, which it uses to store your dependencies. This, along with a corresponding `yotta_targets directory`, and the `build` directory, may be overwritten by yotta at any time, so generally shouldn't be modified, and you should not create files in them.
+
+
+### implement
+When yotta builds, it will automatically arrange that our executable is linked against the dependencies we've specified, and that their header files are available.
+
+
 ## Writing Re-usable Software
+> this section still needs some TODO, and distilling. >3 rules is too many.
 Writing re-usable software is means much more than just bundling your software as a yotta module. It's a culture (or cult, if you prefer ;) with a set of rules that make software more re-usable. In C/C++ software development these rules are rarely followed – and our favourite languages even ship with standard libraries that break them – but to yotta they are essential.
 
  1. All publicly exposed names must be prefixed or name-spaced.
@@ -237,9 +294,27 @@ We don't care about the way you indent code or the way you name your private var
 ## Command Reference
 ### yotta
 synonyms: `yt`
+The yotta command is always run with a subcommand in order to do something, `yotta` with no subcommand will only display help and version information with the `--help` and `--version` options.
+`yt` can be used as a shortcut for `yotta` in all commands.
+
 ### yotta init
+#### Synopsis
+```
+yotta init
+```
+#### Description
+Create a new `module.json` module-description file based on a set of questions. If a `module.json` file already exists, the values in it will be used as defaults, and it will not delete anything from the file.
+
 ### yotta build
+#### Synopsis
+```
+yotta init
+```
+#### Description
+
 ### yotta install
+> remember to document the 0.x --save behaviour!
+
 ### yotta update
 synonyms: `yotta up`
 ### yotta version
