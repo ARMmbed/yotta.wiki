@@ -557,17 +557,34 @@ When you run `yotta build` (provided you've set `yotta target` to `<targetname>`
 ### yotta list
 synonyms: `yotta ls`
 #### Synopsis
+```
+yotta list [--all]
+```
 #### Description
+List the installed dependencies of the current module, including information on the installed versions. Unless `--all` is specified, dependencies are only listed under the modules that first use them, with `--all` dependencies that are used my multiple modules are listed multiple times (but all modules will use the same installed instance of the dependency).
 
 ### yotta uninstall
 synonyms: `yotta unlink`, `yotta rm`
 #### Synopsis
+```
+yotta uninstall <module>
+```
 #### Description
+Remove the specified dependency of the current module (or destroy the symlink if it was linked).
 
 ### yotta owners
 synonyms: `yotta owner`
 #### Synopsis
+```
+yotta owners list [<modulename>]
+yotta owner add <email> [<modulename>]
+yotta owner remove <email> [<modulename>]
+```
 #### Description
+List, add, or remove owners from the specified module or target. Owners are people with permission to publish new versions of a module, and to add/remove other owners.
+
+If the current directory is a module or target, then the module name is optional, and defaults to the current module.
+
 
 ## module.json Reference
 
