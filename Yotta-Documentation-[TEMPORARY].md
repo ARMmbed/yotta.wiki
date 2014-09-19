@@ -381,20 +381,6 @@ yotta build -r
 yotta build -r -G "Sublime Text 2 - Ninja"
 ```
 
-> TODO: remove this
-```
-usage: yotta build [-h] [-g] [-r]
-                   [-G {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}]
-
-Build the current module.
-
-optional arguments:
-  -h, --help            show this help message and exit
-  -g, --generate-only   Only generate CMakeLists, don't run CMake or build
-  -r, --release-build
-  -G {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}, --cmake-generator {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}
-```
-
 ### yotta target
 #### Synopsis
 ```
