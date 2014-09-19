@@ -349,16 +349,62 @@ Create a new `module.json` module-description file based on a set of questions. 
 
 ### yotta build
 #### Synopsis
-```
-yotta init
-```
 #### Description
 
 ### yotta install
+synonyms: `yotta in`, `yotta i`
+#### Synopsis
+```
+(in a module directory)
+yotta install
+yotta install <module>[@<version>] [--save | --save-target]
+(anywhere)
+yotta install <module>[@<version>] --global
+```
+#### Description
+Install a module, including modules that it depends on.
+
+Typical usage is:
+```
+yotta install <module> --save
+```
+Which installs `<module>` and its dependencies, and saves it in the current module's description. 
+
+A `<module>` is one of:
+ * a name, in which case the module is installed from the public registry (<yottabuild.org>)
+ * a github spec (username/reponame), in which case the module is installed directly from github. This can include private github URLs.
+
+
+##### npm install (no arguments, in a module folder)
+In a module directory, `npm install` will check for and install any missing dependencies of the current module. Options:
+
+ * `--install-linked`: also traverse into any linked modules, and install their dependencies. By default linked modules are not modified. Note that without this option all the required dependencies to build may not be installed.
+
+##### npm install <module> (in a module folder)
+In a module directory, `npm install <module>` will install the specified module, and any missing dependencies for it. Accepts the following options:
+
+ * `--save`: saves the installed version of the module to the module.json file. This uses the `^` semantic-version specifier to specify that only minor version updates are allowed to be installed, **unless** the module has a 0.x.x version number, in which case the `~` semantic-version specifier is used restrict updates to patch versions only.
+ * `--save-target`: saves the installed version of the module (as `--save`), but only when building for the current target. See the `targetDependencies` section of the [module.json reference](#!!!FIXME).
+
+##### npm install <module> (anywhere)
+Download the specified dependency, and install it in a subdirectory of the current directory. Options:
+
+ * `--global`: install the specified module into the global modules directory instead.
+
+##### Examples
+```
+yotta install simpleog 
+yotta install ARM-RD/simplelog@0.0.0 --save
+```
+
+
 > remember to document the 0.x --save behaviour!
 
 ### yotta update
 synonyms: `yotta up`
+#### Synopsis
+#### Description
+
 ### yotta version
 synonyms: `yotta v`
 #### Synopsis
@@ -366,13 +412,22 @@ synonyms: `yotta v`
 yotta version [patch | minor | major | <version>]
 ```
 #### Description
-Bump the current module's version, set a new version, or display the current version. `patch`, `minor` and `major` declare which part of the major.minor.patch version number to bump. 
+Bump the current module's version, set a new version, or display the current version. `patch`, `minor` and `major` declare which part of the major.minor.patch version number to bump.
 
 If the current module is version-controlled by mercurial or git, then the new version is tagged. If the module is version controlled but the working directory is not clean, then an error message is printed.
 
 ### yotta login
+#### Synopsis
+#### Description
+
 ### yotta logout
+#### Synopsis
+#### Description
+
 ### yotta publish
+#### Synopsis
+#### Description
+
 ### yotta link
 synonyms: `yotta ln`
 #### Synopsis
@@ -395,16 +450,43 @@ yotta link <depended-on-module-name>
 ```
 When you run `yotta build` it will then pick up the linked module.
 
-You can run this at level of the module you are compiling, even if the linked module is depended on only indirectly. 
-
+You can run this at level of the module you are compiling, even if the linked module is depended on only indirectly.
 
 ### yotta link-target
+#### Synopsis
+```
+yotta link-target (in a target directory)
+yotta link-target <targetename>
+```
+#### Description
+Like module linking, target linking allows you to use local versions of targets when building modules – it's useful when developing and testing target descriptions.
+
+To link a target you need to perform two steps. First, in the directory of the target:
+```
+yotta link-target
+```
+This will create a symlink from the global targets directory to the current target.
+
+Then, in the module that you would like to use the linked version of the target, run:
+```
+yotta link-target <targetename>
+```
+When you run `yotta build` (provided you've set `yotta target` to `<targetname>`), the linked target description will be used.
+
 ### yotta list
 synonyms: `yotta ls`
+#### Synopsis
+#### Description
+
 ### yotta uninstall
 synonyms: `yotta unlink`, `yotta rm`
+#### Synopsis
+#### Description
+
 ### yotta owners
 synonyms: `yotta owner`
+#### Synopsis
+#### Description
 
 ## module.json Reference
 
