@@ -340,7 +340,8 @@ The yotta command is always run with a subcommand in order to do something, `yot
 `yt` can be used as a shortcut for `yotta` in all commands.
 
 Options:
-
+ 
+ * `yotta --version`: Display the version of yotta.
  * `yotta --help`: Display help for yotta, including a list of subcommands.
  * `yotta <subcommand> --help`: display help for a specific subcommand.
 
@@ -366,13 +367,13 @@ yotta uses [CMake](http://www.cmake.org) to control the build, the basic process
  2) yotta installs all module dependencies (which may depend on which target is being built for)
  3) yotta generates CMakeLists.txt describing the libraries and executables to build
  4) yotta instructs CMake to generate the make files / ninja files / IDE project file (depending on `--cmake-generator`)
- 5) yotta instructs CMake to execute the build. The compiler used will depend on the CMake Toolchain file provided by the active `yotta target`.
+ 5) yotta instructs CMake to execute the build. The compiler used depends on the CMake Toolchain file provided by the active `yotta target`.
 
 Options:
 
  * `--generate-only`, `-g`: only generate the CMakeLists, don't build
  * `--release-build`, `-r`: build a release (optimised) build. The exact effects depend on the toolchain.
- * `--cmake-generator`, `-G`: specify the CMake Generator to use. CMake can generate project files for various editors and IDEs, though some IDEs may not be able to use non-standard compilers defined by yotta targets without additional plugins. The available generators depend on whether yotta is running on OS X, Linux, or Windows.
+ * `--cmake-generator`, `-G`: specify the CMake Generator. CMake can generate project files for various editors and IDEs, though some IDEs may not be able to use non-standard compilers defined by yotta targets without additional plugins. The available generators depend on whether yotta is running on OS X, Linux, or Windows.
 
 #### Examples
 ```
@@ -404,7 +405,7 @@ yotta target <targetname>[,url-or-version-spec]
 #### Description
 Display or set the current target. Yotta will look for and install a target description from the yotta registry when building or installing dependencies.
 
-Targets define the options and commands that yotta uses to compile modules and executables. Currently only `x86-osx-native` and `x86-linux-native` targets are available and available.
+Targets define the options and commands that yotta uses to compile modules and executables. Currently only `x86-osx-native` and `x86-linux-native` targets are available.
 
 A target must define a CMake Toolchain file describing all of the rules that yotta uses to build software, it may also define commands to launch a debugger (used by `yotta debug`).
 
@@ -517,21 +518,22 @@ yotta link (in a module directory)
 yotta link <modulename>
 ```
 #### Description
-Module linking allows you to use local versions of modules when building other modules – it's useful, for example, when fixing a bug in a dependency that is most easily reproduced when that dependency is used by another module.
+Module linking allows you to use local versions of modules when building other modules – it's useful when fixing a bug in a dependency that is most easily reproduced when that dependency is used by another module.
 
-To link a module you need to perform two steps. First, in the directory of the depended-on module:
+To link a module you need to perform two steps. First, in the directory of the dependency:
 ```
 yotta link
 ```
-This will ensure that the current module has all of its dependencies installed, and then create a symlink from the global modules directory to the current module.
+This will ensure it has all of its own dependencies installed, and then create a symlink from the global modules directory to the current module.
 
-Then, in the module that you would like to use the linked version of the depended-on module, run:
+Then, in the module that you would like to use the linked version of the dependency, run:
 ```
 yotta link <depended-on-module-name>
 ```
 When you run `yotta build` it will then pick up the linked module.
 
-You can run this at level of the module you are compiling, even if the linked module is depended on only indirectly.
+This works for direct and indirect dependencies: you can link to a module that your module does not use directly, but a dependency of your module does.
+
 
 ### yotta link-target
 #### Synopsis
@@ -587,5 +589,9 @@ If the current directory is a module or target, then the module name is optional
 
 
 ## module.json Reference
+The `module.json` is used to describe all yotta modules and executables, it lists the dependencies, specifies the license under which the module can be used, and provides other information about the module.
+
+
+
 
 ## target.json Reference
