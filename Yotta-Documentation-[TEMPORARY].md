@@ -339,6 +339,11 @@ synonyms: `yt`
 The yotta command is always run with a subcommand in order to do something, `yotta` with no subcommand will only display help and version information with the `--help` and `--version` options.
 `yt` can be used as a shortcut for `yotta` in all commands.
 
+Options:
+
+ * `yotta --help`: Display help for yotta, including a list of subcommands.
+ * `yotta <subcommand> --help`: display help for a specific subcommand.
+
 ### yotta init
 #### Synopsis
 ```
@@ -349,7 +354,60 @@ Create a new `module.json` module-description file based on a set of questions. 
 
 ### yotta build
 #### Synopsis
+```
+yotta build [--generate-only / -g] [--release-build / -r] [--cmake-generator / -G <cmake-generator-name>]
+```
 #### Description
+Build the current module and its dependencies. Missing dependencies will be automatically installed first.
+
+yotta uses [CMake](http://www.cmake.org) to control the build, the basic process is:
+
+ 1) yotta installs the target description for the build target
+ 2) yotta installs all module dependencies (which may depend on which target is being built for)
+ 3) yotta generates CMakeLists.txt describing the libraries and executables to build
+ 4) yotta instructs CMake to generate the make files / ninja files / IDE project file (depending on `--cmake-generator`)
+ 5) yotta instructs CMake to execute the build. The compiler used will depend on the CMake Toolchain file provided by the active `yotta target`.
+
+Options:
+
+ * `--generate-only`, `-g`: only generate the CMakeLists, don't build
+ * `--release-build`, `-r`: build a release (optimised) build. The exact effects depend on the toolchain.
+ * `--cmake-generator`, `-G`: specify the CMake Generator to use. CMake can generate project files for various editors and IDEs, though some IDEs may not be able to use non-standard compilers defined by yotta targets without additional plugins. The available generators depend on whether yotta is running on OS X, Linux, or Windows.
+
+
+#### Examples
+```
+yotta build -r
+yotta build -r -G "Sublime Text 2 - Ninja"
+```
+
+> TODO: remove this
+```
+usage: yotta build [-h] [-g] [-r]
+                   [-G {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}]
+
+Build the current module.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -g, --generate-only   Only generate CMakeLists, don't run CMake or build
+  -r, --release-build
+  -G {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}, --cmake-generator {Unix Makefiles,Ninja,Xcode,Sublime Text 2 - Ninja,Sublime Text 2 - Unix Makefiles}
+```
+
+### yotta target
+#### Synopsis
+```
+yotta target
+yotta target <targetname>[,url-or-version-spec]
+```
+#### Description
+Display or set the current target. Yotta will look for and install a target description from the yotta registry when building or installing dependencies.
+
+Targets define the options and commands that yotta uses to compile modules and executables. Currently only `x86-osx-native` and `x86-linux-native` targets are available and available.
+
+A target must define a CMake Toolchain file describing all of the rules that yotta uses to build software, it may also define commands to launch a debugger (used by `yotta debug`).
+
 
 ### yotta install
 synonyms: `yotta in`, `yotta i`
@@ -368,42 +426,46 @@ Typical usage is:
 ```
 yotta install <module> --save
 ```
-Which installs `<module>` and its dependencies, and saves it in the current module's description. 
+Which installs `<module>` and its dependencies, and saves it in the current module's description.
 
 A `<module>` is one of:
  * a name, in which case the module is installed from the public registry (<yottabuild.org>)
  * a github spec (username/reponame), in which case the module is installed directly from github. This can include private github URLs.
 
-
-##### npm install (no arguments, in a module folder)
-In a module directory, `npm install` will check for and install any missing dependencies of the current module. Options:
+##### yotta install (no arguments, in a module folder)
+In a module directory, `yotta install` will check for and install any missing dependencies of the current module. Options:
 
  * `--install-linked`: also traverse into any linked modules, and install their dependencies. By default linked modules are not modified. Note that without this option all the required dependencies to build may not be installed.
 
-##### npm install <module> (in a module folder)
-In a module directory, `npm install <module>` will install the specified module, and any missing dependencies for it. Accepts the following options:
+##### yotta install <module> (in a module folder)
+In a module directory, `yotta install <module>` will install the specified module, and any missing dependencies for it. Accepts the following options:
 
  * `--save`: saves the installed version of the module to the module.json file. This uses the `^` semantic-version specifier to specify that only minor version updates are allowed to be installed, **unless** the module has a 0.x.x version number, in which case the `~` semantic-version specifier is used restrict updates to patch versions only.
  * `--save-target`: saves the installed version of the module (as `--save`), but only when building for the current target. See the `targetDependencies` section of the [module.json reference](#!!!FIXME).
 
-##### npm install <module> (anywhere)
+##### yotta install <module> (anywhere)
 Download the specified dependency, and install it in a subdirectory of the current directory. Options:
 
  * `--global`: install the specified module into the global modules directory instead.
 
 ##### Examples
 ```
-yotta install simpleog 
+yotta install simpleog
 yotta install ARM-RD/simplelog@0.0.0 --save
 ```
-
-
-> remember to document the 0.x --save behaviour!
 
 ### yotta update
 synonyms: `yotta up`
 #### Synopsis
+```
+yotta update
+yotta update <module>
+```
 #### Description
+Update all of the current modules dependencies to the latest matching versions. Or, if a module is specified, update only that module and its dependencies.
+
+Options:
+ * `--update-linked`: update the dependencies of linked modules too.
 
 ### yotta version
 synonyms: `yotta v`
